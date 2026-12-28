@@ -19,11 +19,13 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import ke.bingwa.auto.config.AppConfig
+import ke.bingwa.auto.config.CrashLogger
 import ke.bingwa.auto.data.AppDatabase
 import ke.bingwa.auto.ussd.SimHelper
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashLogger.install(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -114,6 +117,24 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshCounts()
+        checkAndShowSavedCrash()
+    }
+
+    private fun checkAndShowSavedCrash() {
+        val trace = CrashLogger.getLastCrash(this) ?: return
+        AlertDialog.Builder(this)
+            .setTitle("Last Error Captured")
+            .setMessage(trace.take(900))
+            .setPositiveButton("Copy Full Error") { _, _ ->
+                val cb = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                cb.setPrimaryClip(ClipData.newPlainText("BingwaCrash", trace))
+                CrashLogger.clear(this)
+                toast("Error copied — paste it in chat")
+            }
+            .setNegativeButton("Dismiss") { _, _ ->
+                CrashLogger.clear(this)
+            }
+            .show()
     }
 
     private fun requestRequiredPermissions() {
@@ -165,6 +186,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
         SimHelper.dialUssd(this, code, AppConfig.getSelectedSubId(this))
+            .onSuccess { msg -> toast(msg) }
+            .onFailure { err ->
+                CrashLogger.saveCrash(this, err)
+                checkAndShowSavedCrash()
+            }
     }
 
     private fun refreshCounts() {
