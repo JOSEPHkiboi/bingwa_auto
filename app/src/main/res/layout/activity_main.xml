@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bingwa Auto — Step 1 Logger"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Orders: 0 | Captured USSD screens: 0"
+            android:paddingBottom="12dp" />
+
+        <Button
+            android:id="@+id/btnGrantPermissions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Grant SMS / Call / Notification Permissions" />
+
+        <Button
+            android:id="@+id/btnAppInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. Open App Info (Restricted Settings &amp; Battery)" />
+
+        <Button
+            android:id="@+id/btnAccessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="3. Open Accessibility Settings" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Till Number"
+            android:textStyle="bold"
+            android:paddingTop="16dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <EditText
+                android:id="@+id/etTill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:inputType="number"
+                android:hint="1896135" />
+            <Button
+                android:id="@+id/btnSaveTill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Save" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Notification SIM (Dual-SIM Picker)"
+            android:textStyle="bold"
+            android:paddingTop="16dp" />
+
+        <Spinner
+            android:id="@+id/spinnerSim"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchLogger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Arm Read-Only USSD Menu Logger"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Quick Dial (Stop Before Confirming)"
+            android:textStyle="bold"
+            android:paddingTop="8dp" />
+
+        <Button
+            android:id="@+id/btnDial180"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dial *180*5# (Bingwa Ambassador)" />
+
+        <Button
+            android:id="@+id/btnDial444"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dial *444# (Tunukiwa)" />
+
+        <Button
+            android:id="@+id/btnDial544"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dial *544# (Data / Voice / Pata More)" />
+
+        <Button
+            android:id="@+id/btnDial456"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dial *456# (Data / Pata More BAZE)" />
+
+        <Button
+            android:id="@+id/btnDial188"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dial *188# (SMS Bundles)" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Logs &amp; Export"
+            android:textStyle="bold"
+            android:paddingTop="16dp" />
+
+        <Button
+            android:id="@+id/btnRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Refresh Counts" />
+
+        <Button
+            android:id="@+id/btnShareLogs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Copy &amp; Share Captured USSD Logs" />
+
+        <Button
+            android:id="@+id/btnClearLogs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Clear USSD Logs" />
+
+    </LinearLayout>
+</ScrollView>

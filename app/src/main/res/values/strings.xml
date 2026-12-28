@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bingwa Auto</string>
+    <string name="accessibility_service_desc">Reads Safaricom USSD menu dialogs to log menu options and automate approved bundle purchases.</string>
+</resources>
