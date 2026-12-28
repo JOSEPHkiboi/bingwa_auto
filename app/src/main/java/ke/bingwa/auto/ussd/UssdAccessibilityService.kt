@@ -16,27 +16,41 @@ import kotlinx.coroutines.launch
 class UssdAccessibilityService : AccessibilityService() {
 
     private var lastSignature: String = ""
+    private var lastCaptureMs: Long = 0L
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val telephonyHints = listOf(
+        "phone", "telephony", "telecom", "dialer",
+        "incallui", "caller", "ussd", "mmi"
+    )
+    private val ussdButtonHints = setOf("send", "cancel", "reply", "ok", "dismiss")
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || !AppConfig.isLoggerArmed(this)) return
 
         val pkg = event.packageName?.toString()?.lowercase().orEmpty()
-        val isDialerOrPhone = pkg.contains("phone") ||
-            pkg.contains("telecom") ||
-            pkg.contains("dialer") ||
-            pkg.contains("incallui")
-        if (!isDialerOrPhone) return
+        if (pkg.isBlank() || pkg == packageName.lowercase()) return
 
-        val root = rootInActiveWindow ?: return
+        val matchesTelephonyPkg = telephonyHints.any { pkg.contains(it) }
+        val isAndroidSystem = pkg == "android"
+        if (!matchesTelephonyPkg && !isAndroidSystem) return
+
+        val activeRoot = rootInActiveWindow
+        val root = if (activeRoot != null &&
+            activeRoot.packageName?.toString()?.lowercase() != packageName.lowercase()
+        ) activeRoot else event.source ?: return
+        if (root.packageName?.toString()?.lowercase() == packageName.lowercase()) return
+
         val texts = mutableListOf<String>()
         val buttons = mutableListOf<String>()
         var hasInput = false
 
-        fun walk(node: AccessibilityNodeInfo?) {
-            if (node == null) return
+        fun walk(node: AccessibilityNodeInfo?, depth: Int) {
+            if (node == null || depth > 20) return
             val cls = node.className?.toString().orEmpty()
-            val label = node.text?.toString()?.trim().orEmpty()
+            val label = node.text?.toString()?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: node.contentDescription?.toString()?.trim().orEmpty()
 
             if (cls.contains("EditText", ignoreCase = true)) {
                 hasInput = true
@@ -45,21 +59,35 @@ class UssdAccessibilityService : AccessibilityService() {
             } else if (label.isNotBlank()) {
                 texts.add(label)
             }
-
             for (i in 0 until node.childCount) {
-                walk(node.getChild(i))
+                walk(node.getChild(i), depth + 1)
             }
         }
 
-        walk(root)
+        walk(root, 0)
         val screenBody = texts.distinct().joinToString("\n").trim()
+        val distinctButtons = buttons.distinct()
         if (screenBody.isBlank()) return
 
-        val signature = "$pkg|$screenBody|$hasInput"
-        if (signature == lastSignature) return
-        lastSignature = signature
+        if (isAndroidSystem) {
+            val lowerBody = screenBody.lowercase()
+            val hasUssdButton = distinctButtons.any { it.lowercase() in ussdButtonHints }
+            val hasUssdCue = lowerBody.contains("ussd") ||
+                lowerBody.contains("mmi") ||
+                lowerBody.contains("safaricom") ||
+                lowerBody.contains("bingwa") ||
+                lowerBody.contains("tunukiwa") ||
+                lowerBody.contains("bundle")
+            if (!((hasInput && hasUssdButton) || hasUssdCue)) return
+        }
 
-        val buttonsStr = buttons.distinct().joinToString(", ")
+        val now = System.currentTimeMillis()
+        val signature = "$pkg|$screenBody|$hasInput"
+        if (signature == lastSignature && (now - lastCaptureMs) < 3000L) return
+        lastSignature = signature
+        lastCaptureMs = now
+
+        val buttonsStr = distinctButtons.joinToString(", ")
         Log.i(
             "BingwaUssdLog",
             "\n--- [$pkg] input=$hasInput buttons=[$buttonsStr] ---\n$screenBody\n"
