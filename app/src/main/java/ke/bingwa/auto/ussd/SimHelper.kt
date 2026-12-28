@@ -19,7 +19,7 @@ object SimHelper {
         return try {
             val sm = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
             sm.activeSubscriptionInfoList.orEmpty()
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
             emptyList()
         }
     }
@@ -48,7 +48,7 @@ object SimHelper {
                         (iccId.isNotEmpty() && handleId.equals(iccId, ignoreCase = true))
                     )
             }
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
             null
         }
     }
@@ -70,7 +70,7 @@ object SimHelper {
             try {
                 context.startActivity(callIntent)
                 Result.success(if (handle != null) "Dialing $ussdCode" else "Dialing $ussdCode (default SIM)")
-            } catch (_: Throwable) {
+            } catch (e: Throwable) {
                 val telecom = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
                 val extras = Bundle().apply {
                     if (handle != null) {
